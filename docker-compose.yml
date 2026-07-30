@@ -1,0 +1,82 @@
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: rl_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-researchlens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-researchlens}
+      POSTGRES_DB: ${POSTGRES_DB:-researchlens}
+    volumes:
+      - ./ResearchLens/data/postgres:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-researchlens} -d ${POSTGRES_DB:-researchlens}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: rl_chromadb
+    restart: unless-stopped
+    volumes:
+      - ./ResearchLens/data/chroma:/chroma/chroma
+    ports:
+      - "8000:8000"
+    environment:
+      - IS_PERSISTENT=TRUE
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rl_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+      - ./ResearchLens:/researchlens
+      - huggingface_cache:/root/.cache/huggingface
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-researchlens}:${POSTGRES_PASSWORD:-researchlens}@postgres:5432/${POSTGRES_DB:-researchlens}
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
+      - RESEARCHLENS_DIR=/researchlens
+      - AUTH_MODE=${AUTH_MODE:-none}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - COGNEE_PERSIST_DIR=/researchlens/data/cognee
+    env_file:
+      - .env
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: rl_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NEXT_PUBLIC_API_URL=/api/v1
+    env_file:
+      - .env
+
+volumes:
+  huggingface_cache:

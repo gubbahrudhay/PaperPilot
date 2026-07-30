@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  postgres:
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-researchlens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-researchlens}
+      POSTGRES_DB: ${POSTGRES_DB:-researchlens}
+  
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    volumes:
+      - ./ResearchLens:/researchlens
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "4"]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    volumes:
+      - ./ResearchLens:/researchlens
+    environment:
+      - NODE_ENV=production

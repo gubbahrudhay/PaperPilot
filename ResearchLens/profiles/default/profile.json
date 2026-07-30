@@ -1,0 +1,10 @@
+{
+  "name": "Local Researcher",
+  "email": "local@researchlens.local",
+  "research_interests": [
+    "AI",
+    "Machine Learning"
+  ],
+  "knowledge_score": 0,
+  "preferred_explanation_style": "undergraduate"
+}

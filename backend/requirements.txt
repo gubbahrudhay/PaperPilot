@@ -1,0 +1,49 @@
+# === Core Framework ===
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+pydantic
+pydantic-settings
+
+# === LLM & Agent Orchestration ===
+langgraph
+langchain
+langchain-core
+langchain-openai
+langchain-google-genai
+langchain-community
+langchain-chroma
+langchain-ollama
+
+# === LLM Providers ===
+openai
+google-genai
+
+# === PDF Processing ===
+docling
+pymupdf
+pymupdf4llm
+
+# === Vector Store ===
+chromadb
+
+# === Citation API ===
+semanticscholar
+httpx
+
+# === Utilities ===
+aiofiles
+uuid6
+Pillow
+numpy
+
+# === Memory & Database Layer ===
+cognee
+sqlalchemy
+asyncpg
+psycopg2-binary
+greenlet
+
+# === Testing ===
+pytest

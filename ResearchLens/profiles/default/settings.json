@@ -1,0 +1,9 @@
+{
+  "llm_provider": "ollama",
+  "default_model": "qwen2.5:14b",
+  "theme": "dark",
+  "knowledge_graph_layout": "force-directed",
+  "auto_reflection": "daily",
+  "max_context": 4096,
+  "auto_backup": "weekly"
+}
